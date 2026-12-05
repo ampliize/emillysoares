@@ -8,4 +8,6 @@ Tudo o que muda fica no bloco `EDITE AQUI` do `index.html`:
 - `LINKS.fotos` / `LINKS.midiaKit`: links de pastas (Drive). Preenchidos, viram discos extras.
 - `MUSICA`: a faixa que toca no site (arquivo em `assets/`).
 - `SM_TOTAIS` / `SM_DATA`: números do perfil no Sua Música.
-- `CDS`: os CDs do Sua Música. Quando sair um CD novo, acrescente uma linha no topo e a capa em `assets/`.
+- `CDS`: os CDs do Sua Música (2.0 e 1.0). Quando sair um CD novo, acrescente uma linha no topo e a capa em `assets/`.
+- `NOVO`: o lançamento que aparece na lista de faixas; cada faixa tem o id do vídeo no YouTube.
+- `LINKS.youtube` / `LINKS.cdNoYoutube`: canal e vídeo do CD completo.
