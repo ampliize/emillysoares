@@ -70,7 +70,7 @@ a{color:inherit}
 /* ---------- capa ---------- */
 .hero{position:absolute;inset:0;z-index:1;overflow:hidden;perspective:1400px}
 .hero-inner{position:absolute;inset:0}
-.scene{position:absolute;left:50%;top:var(--pt);width:var(--ps);height:var(--ps);margin-left:calc(var(--ps) / -2);will-change:transform;cursor:pointer;
+.scene{position:absolute;left:50%;top:var(--pt);width:var(--ps);height:var(--ph,var(--ps));margin-left:calc(var(--ps) / -2);will-change:transform;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
 .stage[data-fit="wide"] .scene{
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
@@ -91,6 +91,23 @@ a{color:inherit}
   background:radial-gradient(circle at var(--sx,50%) var(--sy,40%),rgba(255,255,255,.95),transparent 26%)}
 .hero[data-live] .spot{opacity:.8}
 .blur{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;opacity:0;pointer-events:none}
+/* computador: a arte em paisagem (16:9) do lançamento; celular: a capa quadrada */
+.wd{display:none!important}
+.stage[data-fit="land"] .sq{display:none!important}
+.stage[data-fit="land"] .wd{display:block!important}
+/* no computador a lista de faixas começa recolhida, no canto de baixo, para não cobrir o logo da arte */
+.fx-tg{display:none;width:100%;min-height:38px;padding:0 11px;border:0;border-top:1px solid rgba(255,241,240,.14);background:none;color:var(--ink);
+  cursor:pointer;font:500 10.5px/1 var(--label);letter-spacing:.16em;text-transform:uppercase;text-align:left}
+.fx-tg:hover{background:rgba(255,241,240,.08)}
+.fx-tg:focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
+.fx-tg::after{content:" ▴"}
+.fx[data-open] .fx-tg::after{content:" ▾"}
+.stage[data-fit="land"] .fx-tg{display:block}
+.stage[data-fit="land"] .fx:not([data-open]) .fx-list,
+.stage[data-fit="land"] .fx:not([data-open]) .fx-top{display:none}
+/* recolhida, vira um botão pequeno no canto, abaixo do nome da artista na arte */
+.stage[data-fit="land"] .fx:not([data-open]){width:auto;border-radius:999px}
+.stage[data-fit="land"] .fx:not([data-open]) .fx-tg{min-height:44px;padding:0 18px;border-top:0;white-space:nowrap}
 .dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .marq{position:absolute;left:-8%;top:var(--mt,72%);width:116%;height:42px;display:flex;align-items:center;overflow:hidden;
   transform:rotate(-2.2deg);background:linear-gradient(90deg,var(--red),var(--wine));color:var(--white);
@@ -342,11 +359,13 @@ a{color:inherit}
       <h1 class="sr">Emilly Soares · Musa do Arrocha</h1>
       <div class="hero-inner" id="heroInner">
         <div class="scene" id="scene">
-          <img class="plate" src="assets/poster.webp" width="1000" height="1000" draggable="false"
+          <img class="plate wd" src="assets/poster-wide.webp" width="1280" height="720" draggable="false" alt="">
+          <img class="plate sq" src="assets/poster.webp" width="1000" height="1000" draggable="false"
                alt="Capa do lançamento Arrocha da Musa 2.0: Emilly Soares de vestido vermelho, com a mão no rosto, entre luzes vermelhas">
           <div class="shine" aria-hidden="true"></div>
           <div class="spot" aria-hidden="true"></div>
-          <img class="blur" id="blur" src="assets/poster-blur.webp" width="640" height="640" alt="" draggable="false">
+          <img class="blur sq" id="blur" src="assets/poster-blur.webp" width="640" height="640" alt="" draggable="false">
+          <img class="blur wd" id="blurW" src="assets/poster-wide-blur.webp" width="1024" height="576" alt="" draggable="false">
         </div>
         <div class="marq" id="marq" aria-hidden="true" hidden><div class="marq-in"><span id="marqTxt"></span><span id="marqTxt2"></span></div></div>
         <canvas class="dust" id="dust" aria-hidden="true"></canvas>
@@ -416,6 +435,7 @@ a{color:inherit}
           <span class="fx-n" id="fxCount"></span>
         </span>
       </a>
+      <button class="fx-tg" id="fxTg" type="button" aria-expanded="false" aria-controls="fxList">Ver as 13 faixas</button>
       <ol class="fx-list" id="fxList"></ol>
     </aside>
 
@@ -518,6 +538,7 @@ const $ = (id) => document.getElementById(id)
 const track = $("track"), stage = $("stage"), hero = $("hero"), scene = $("scene")
 const dust = $("dust"), hint = $("hint"), deck = $("deck"), head = $("head")
 const dstage = $("dstage"), count = $("count"), live = $("live"), blur = $("blur"), sm = $("sm"), toTop = $("toTop")
+const blurW = $("blurW"), fxTg = $("fxTg")
 const marq = $("marq"), idx = $("idx"), fx = $("fx"), dock = $("dock")
 const RP = { yc: 0, yl: 0, sl: 1, fade: false }
 const rm = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -663,6 +684,7 @@ function apply() {
   const y = curY(), p = clamp(y / T, 0, 1)
   heroP = p
   blur.style.opacity = sstep(0.04, 0.6, p).toFixed(3)
+  blurW.style.opacity = blur.style.opacity
   hero.style.opacity = (1 - (1 - COVER_OPACITY) * sstep(0.22, 0.92, p)).toFixed(3)
   hint.style.opacity = (1 - sstep(0, 0.12, p)).toFixed(3)
   hint.style.pointerEvents = p > 0.1 ? "none" : ""
@@ -701,7 +723,7 @@ function snap() {
 // Tela em pé: fica sob o painel do topo e cresce até encontrar o botão de deslizar; o que sobrar vira a faixa de texto.
 function layoutCover() {
   const W = stage.offsetWidth, H = VH
-  let ps, pt, fit, band = false, hb = ""
+  let ps, ph = 0, pt, fit, band = false, hb = ""
   const rh = fx.offsetHeight, edge = sm.offsetLeft, dockEnd = dock.offsetTop + dock.offsetHeight
   if (W / H <= 0.9) {
     const top = sm.offsetTop + sm.offsetHeight + 8, hh = hint.offsetHeight || 66
@@ -721,16 +743,20 @@ function layoutCover() {
     RP.yc = Math.max(top, pt + ps * 0.62 - rh)
     RP.yl = dockEnd + 10
   } else {
-    ps = Math.min(H * 1.04, W)
-    pt = (H - ps) / 2
-    fit = ps < W - 1 ? "wide" : ""
+    // a arte em paisagem cobre a tela toda
+    ps = Math.max(W, (H * 16) / 9)
+    ph = (ps * 9) / 16
+    pt = (H - ph) * 0.35
+    fit = "land"
+    stage.setAttribute("data-fit", fit)
     RP.sl = 0.82
     RP.fade = true
-    RP.yc = Math.max(dockEnd + 14, (H - rh) / 2)
+    RP.yc = Math.max(dockEnd + 14, H - edge - fx.offsetHeight)
     RP.yl = Math.max(dockEnd + 14, H - edge - 62 - rh * RP.sl)
   }
   stage.style.setProperty("--ps", ps.toFixed(1) + "px")
   stage.style.setProperty("--pt", pt.toFixed(1) + "px")
+  if (ph) stage.style.setProperty("--ph", ph.toFixed(1) + "px"); else stage.style.removeProperty("--ph")
   if (hb) stage.style.setProperty("--hb", hb); else stage.style.removeProperty("--hb")
   if (fit) stage.setAttribute("data-fit", fit); else stage.removeAttribute("data-fit")
   marq.hidden = !band
@@ -974,6 +1000,15 @@ function arm(e) {
 function unarm() { GESTURES.forEach((g) => window.removeEventListener(g, arm, true)) }
 GESTURES.forEach((g) => window.addEventListener(g, arm, true))
 playNow()
+
+/* ---------- lista de faixas recolhível (computador) ---------- */
+fxTg.addEventListener("click", () => {
+  const open = !fx.hasAttribute("data-open")
+  if (open) fx.setAttribute("data-open", ""); else fx.removeAttribute("data-open")
+  fxTg.setAttribute("aria-expanded", open ? "true" : "false")
+  fxTg.textContent = open ? "Recolher as faixas" : "Ver as " + NOVO.faixas.length + " faixas"
+  layoutCover(); apply()
+})
 
 /* ---------- início ---------- */
 measure()
